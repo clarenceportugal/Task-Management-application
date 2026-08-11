@@ -1,45 +1,127 @@
-# Full Stack Developer Technical Assessment
+# Client Project Tracker
 
-Thank you for your interest in joining our team.
+A full-stack application for managing client projects at a digital agency. Built as part of a technical assessment.
 
-This assessment is designed to evaluate your problem-solving skills, coding practices, technical decision-making, and ability to deliver a functional application.
+## Tech Stack
 
-## Estimated Time
+| Layer    | Technology                          |
+| -------- | ----------------------------------- |
+| Frontend | React 19, TypeScript, Vite          |
+| Backend  | Node.js, Express, TypeScript        |
+| Database | SQLite (via better-sqlite3)         |
+| Validation | Zod (backend), form-level (frontend) |
 
-2-4 hours
+## Features
 
-## Objective
+- Full CRUD for client projects
+- Server-side validation with meaningful error messages
+- Search by client name, project name, or description
+- Filter by status and priority
+- Sort by name, client, due date, or priority
+- Responsive UI with status/priority badges
+- Auto-seeded with sample data from `test_data.json`
 
-Build a simple Task Management application that allows users to create, update, view, and delete tasks.
+## Project Structure
 
-The assessment focuses on code quality, architecture, maintainability, and communication rather than feature completeness.
+```
+├── backend/
+│   ├── src/
+│   │   ├── index.ts              # Express app entry point
+│   │   ├── db.ts                 # SQLite database layer
+│   │   ├── types.ts              # Shared type definitions
+│   │   ├── routes/projects.ts    # REST API routes
+│   │   └── validators/           # Zod validation schemas
+│   └── data/                     # SQLite database (auto-created)
+├── frontend/
+│   ├── src/
+│   │   ├── api/                  # API client functions
+│   │   ├── components/           # React components
+│   │   ├── types/                # TypeScript interfaces
+│   │   └── utils/                # Filtering & sorting helpers
+│   └── vite.config.ts            # Dev server + API proxy
+└── test_data.json                # Sample seed data
+```
 
-## Instructions
+## Prerequisites
 
-Please review the following documents before starting:
+- Node.js 18+ and npm
 
-* REQUIREMENTS.md
-* SUBMISSION.md
+## Setup & Run
 
-## Allowed Tools
+### 1. Install dependencies
 
-You may use:
+```bash
+cd backend
+npm install
 
-* AI tools (ChatGPT, Claude, Cursor, GitHub Copilot, etc.)
-* Open-source libraries
-* Frameworks of your choice
+cd ../frontend
+npm install
+```
 
-If AI tools are used, please disclose them in your submission.
+### 2. Start the backend
 
-## Evaluation Criteria
+```bash
+cd backend
+npm run dev
+```
 
-Your submission will be evaluated based on:
+The API runs at `http://localhost:3001`. On first start, the database is created and seeded with 12 sample projects from `test_data.json`.
 
-* Functionality
-* Code Quality
-* Architecture
-* Documentation
-* Error Handling
-* Communication of Technical Decisions
+### 3. Start the frontend
 
-Good luck, and we look forward to reviewing your submission.
+In a separate terminal:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser. The Vite dev server proxies `/api` requests to the backend.
+
+## API Endpoints
+
+| Method | Endpoint         | Description       |
+| ------ | ---------------- | ----------------- |
+| GET    | `/projects`      | List all projects |
+| GET    | `/projects/:id`  | Get one project   |
+| POST   | `/projects`      | Create a project  |
+| PUT    | `/projects/:id`  | Update a project  |
+| DELETE | `/projects/:id`  | Delete a project  |
+| GET    | `/health`        | Health check      |
+
+### Validation Rules
+
+- Client Name and Project Name are required
+- Status must be: Planning, In Progress, On Hold, or Completed
+- Priority must be: Low, Medium, or High
+- Due Date cannot be earlier than Start Date
+
+Error responses return a `message` and optional `errors` object with field-level details.
+
+## Production Build
+
+```bash
+# Backend
+cd backend
+npm run build
+npm start
+
+# Frontend
+cd frontend
+npm run build
+npm run preview
+```
+
+## Technical Decisions
+
+**SQLite over PostgreSQL/MySQL** — Zero external dependencies for setup. Suitable for a demo/assessment scope; the data layer is isolated in `db.ts` and can be swapped for a client-server DB with minimal changes.
+
+**Zod for validation** — Declarative schemas with composable rules (e.g., date comparison) and structured error output that maps directly to form fields.
+
+**Client-side filtering/sorting** — With 12 seed records, server-side pagination is unnecessary. Filters run in-memory for instant UX. Would move to query params if the dataset grows.
+
+**Component-based React without a UI library** — Keeps bundle size small and demonstrates CSS/layout skills. Custom badge colors encode status and priority at a glance.
+
+## AI Tool Disclosure
+
+This project was built with assistance from Cursor AI (Claude) for scaffolding, implementation, and documentation.
