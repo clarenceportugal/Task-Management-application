@@ -279,12 +279,14 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
+  min-width: 0;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  min-width: 0;
 }
 
 .form-group.full-width {
@@ -299,11 +301,98 @@ body {
 .form-group input,
 .form-group select,
 .form-group textarea {
+  width: 100%;
+  max-width: 100%;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   font-size: 0.875rem;
   font-family: inherit;
+  box-sizing: border-box;
+}
+
+.form-group select {
+  cursor: pointer;
+}
+
+/* Custom Select */
+.custom-select {
+  position: relative;
+  width: 100%;
+}
+
+.custom-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-family: inherit;
+  background: white;
+  cursor: pointer;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.custom-select.open .custom-select-trigger {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(59, 89, 152, 0.15);
+}
+
+.custom-select.input-error .custom-select-trigger {
+  border-color: var(--color-danger);
+}
+
+.custom-select-arrow {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
+.custom-select-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.custom-select-menu li {
+  margin: 0;
+}
+
+.custom-select-menu button {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 0.875rem;
+  font-family: inherit;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--color-text);
+}
+
+.custom-select-menu button:hover {
+  background: var(--color-bg);
+}
+
+.custom-select-menu button.selected {
+  background: var(--color-primary);
+  color: white;
 }
 
 .form-group textarea {
@@ -358,8 +447,10 @@ body {
 
 .modal-form {
   max-width: 720px;
+  width: 100%;
   max-height: 90vh;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 2rem;
 }
 
@@ -368,10 +459,50 @@ body {
   font-size: 1.15rem;
 }
 
-.modal p {
+.modal p,
+.confirm-message {
   color: var(--color-text-secondary);
   font-size: 0.9rem;
   margin-bottom: 1.5rem;
+}
+
+.confirm-dialog {
+  text-align: center;
+}
+
+.confirm-dialog h2 {
+  margin-bottom: 0.5rem;
+}
+
+.confirm-dialog .form-actions {
+  justify-content: center;
+}
+
+.confirm-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 auto 1rem;
+}
+
+.confirm-icon-danger {
+  background: #fce4ec;
+  color: #c62828;
+}
+
+.confirm-icon-primary {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.confirm-icon-success {
+  background: #e8f5e9;
+  color: #2e7d32;
 }
 
 /* States */

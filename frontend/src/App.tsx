@@ -5,10 +5,11 @@ import {
   fetchProjects,
   updateProject,
 } from "./api/projects";
-import DeleteConfirm from "./components/DeleteConfirm";
+import ConfirmDialog from "./components/ConfirmDialog";
 import ProjectCard from "./components/ProjectCard";
 import ProjectFilters from "./components/ProjectFilters";
 import ProjectForm from "./components/ProjectForm";
+import SuccessDialog from "./components/SuccessDialog";
 import type { Project, ProjectFormData } from "./types/project";
 import {
   filterAndSortProjects,
@@ -34,6 +35,14 @@ export default function App() {
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
+  const [successMessage, setSuccessMessage] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
+
+  function showSuccess(title: string, message: string) {
+    setSuccessMessage({ title, message });
+  }
 
   const loadProjects = useCallback(async () => {
     try {
@@ -60,6 +69,10 @@ export default function App() {
     const created = await createProject(data);
     setProjects((prev) => [...prev, created]);
     setFormMode(null);
+    showSuccess(
+      "Project Created",
+      `"${created.projectName}" was created successfully.`
+    );
   }
 
   async function handleUpdate(data: ProjectFormData) {
@@ -70,6 +83,10 @@ export default function App() {
     );
     setEditingProject(null);
     setFormMode(null);
+    showSuccess(
+      "Project Updated",
+      `"${updated.projectName}" was updated successfully.`
+    );
   }
 
   async function handleDelete() {
@@ -78,6 +95,10 @@ export default function App() {
     try {
       await deleteProjectApi(deletingProject.id);
       setProjects((prev) => prev.filter((p) => p.id !== deletingProject.id));
+      showSuccess(
+        "Project Deleted",
+        `"${deletingProject.projectName}" was deleted successfully.`
+      );
       setDeletingProject(null);
     } catch {
       setError("Failed to delete project.");
@@ -174,11 +195,30 @@ export default function App() {
       )}
 
       {deletingProject && (
-        <DeleteConfirm
-          project={deletingProject}
+        <ConfirmDialog
+          title="Delete Project"
+          message={
+            <>
+              Are you sure you want to delete{" "}
+              <strong>{deletingProject.projectName}</strong> for{" "}
+              <strong>{deletingProject.clientName}</strong>? This action cannot
+              be undone.
+            </>
+          }
+          confirmLabel="Delete"
+          cancelLabel="Cancel"
+          variant="danger"
           onConfirm={handleDelete}
           onCancel={() => setDeletingProject(null)}
-          deleting={deleting}
+          loading={deleting}
+        />
+      )}
+
+      {successMessage && (
+        <SuccessDialog
+          title={successMessage.title}
+          message={successMessage.message}
+          onClose={() => setSuccessMessage(null)}
         />
       )}
     </div>
