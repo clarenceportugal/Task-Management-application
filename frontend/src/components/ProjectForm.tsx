@@ -77,12 +77,14 @@ export default function ProjectForm({
   }
 
   return (
-    <form className="project-form" onSubmit={handleSubmit}>
-      <h2>{project ? "Edit Project" : "New Project"}</h2>
+    <div className="modal-overlay" onClick={onCancel}>
+      <div className="modal modal-form" onClick={(e) => e.stopPropagation()}>
+        <form className="project-form" onSubmit={handleSubmit}>
+          <h2>{project ? "Edit Project" : "New Project"}</h2>
 
-      {errors.form && <div className="form-error-banner">{errors.form}</div>}
+          {errors.form && <div className="form-error-banner">{errors.form}</div>}
 
-      <div className="form-grid">
+          <div className="form-grid">
         <div className="form-group">
           <label htmlFor="clientName">Client Name *</label>
           <input
@@ -193,14 +195,16 @@ export default function ProjectForm({
         </div>
       </div>
 
-      <div className="form-actions">
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
-          Cancel
-        </button>
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? "Saving..." : project ? "Update Project" : "Create Project"}
-        </button>
+          <div className="form-actions">
+            <button type="button" className="btn btn-secondary" onClick={onCancel}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
+              {submitting ? "Saving..." : project ? "Update Project" : "Create Project"}
+            </button>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   );
 }

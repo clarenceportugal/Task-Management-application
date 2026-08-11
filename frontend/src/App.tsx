@@ -15,7 +15,7 @@ import {
   type FilterState,
 } from "./utils/projectUtils";
 
-type View = "list" | "create" | "edit";
+type FormMode = "create" | "edit" | null;
 
 const defaultFilters: FilterState = {
   search: "",
@@ -29,7 +29,7 @@ export default function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<View>("list");
+  const [formMode, setFormMode] = useState<FormMode>(null);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -59,7 +59,7 @@ export default function App() {
   async function handleCreate(data: ProjectFormData) {
     const created = await createProject(data);
     setProjects((prev) => [...prev, created]);
-    setView("list");
+    setFormMode(null);
   }
 
   async function handleUpdate(data: ProjectFormData) {
@@ -69,7 +69,7 @@ export default function App() {
       prev.map((p) => (p.id === updated.id ? updated : p))
     );
     setEditingProject(null);
-    setView("list");
+    setFormMode(null);
   }
 
   async function handleDelete() {
@@ -88,7 +88,12 @@ export default function App() {
 
   function handleEdit(project: Project) {
     setEditingProject(project);
-    setView("edit");
+    setFormMode("edit");
+  }
+
+  function closeForm() {
+    setEditingProject(null);
+    setFormMode(null);
   }
 
   return (
@@ -98,8 +103,8 @@ export default function App() {
           <h1>Client Project Tracker</h1>
           <p className="subtitle">Manage and monitor client projects</p>
         </div>
-        {view === "list" && (
-          <button className="btn btn-primary" onClick={() => setView("create")}>
+        {!formMode && (
+          <button className="btn btn-primary" onClick={() => setFormMode("create")}>
             + New Project
           </button>
         )}
@@ -115,7 +120,7 @@ export default function App() {
 
         {loading && <div className="loading">Loading projects...</div>}
 
-        {!loading && view === "list" && (
+        {!loading && (
           <>
             <ProjectFilters
               filters={filters}
@@ -131,7 +136,7 @@ export default function App() {
                     <p>No projects yet.</p>
                     <button
                       className="btn btn-primary"
-                      onClick={() => setView("create")}
+                      onClick={() => setFormMode("create")}
                     >
                       Create your first project
                     </button>
@@ -154,25 +159,19 @@ export default function App() {
             )}
           </>
         )}
-
-        {view === "create" && (
-          <ProjectForm
-            onSubmit={handleCreate}
-            onCancel={() => setView("list")}
-          />
-        )}
-
-        {view === "edit" && editingProject && (
-          <ProjectForm
-            project={editingProject}
-            onSubmit={handleUpdate}
-            onCancel={() => {
-              setEditingProject(null);
-              setView("list");
-            }}
-          />
-        )}
       </main>
+
+      {formMode === "create" && (
+        <ProjectForm onSubmit={handleCreate} onCancel={closeForm} />
+      )}
+
+      {formMode === "edit" && editingProject && (
+        <ProjectForm
+          project={editingProject}
+          onSubmit={handleUpdate}
+          onCancel={closeForm}
+        />
+      )}
 
       {deletingProject && (
         <DeleteConfirm
