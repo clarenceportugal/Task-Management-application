@@ -122,6 +122,16 @@ npm run preview
 
 **Component-based React without a UI library** — Keeps bundle size small and demonstrates CSS/layout skills. Custom badge colors encode status and priority at a glance.
 
+## Assumptions Made
+
+- **No authentication required** — The app is open to all users; no login or role-based access was implemented since it was not in the core requirements.
+- **SQLite is sufficient** — A file-based database is acceptable for this assessment scope. No external database server setup is needed.
+- **Single-user, local development** — The app runs locally with backend on port 3001 and frontend on port 5173. No multi-tenant or production deployment was assumed.
+- **Seed data on first run only** — `test_data.json` is loaded only when the database is empty. Existing data is never overwritten on restart.
+- **Client-side filtering/sorting** — Search, filter, and sort run in the browser since the dataset is small (~12 records). Server-side query params would be used if the dataset grows significantly.
+- **Description is optional** — Only Client Name and Project Name are required fields; description can be left blank.
+- **Dates stored as ISO strings** — Start Date and Due Date are stored as `YYYY-MM-DD` strings without timezone handling.
+
 ## AI Tool Disclosure
 
 This project was built with assistance from Cursor AI (Claude) for scaffolding, implementation, and documentation.
